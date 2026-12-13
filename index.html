@@ -240,9 +240,9 @@ const safe=u=>/^https:\/\//.test(u||"")?esc(u):"";
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3500)}
 function fixm(){S.items=S.items||[];S.watch=S.watch||[];S.pf=S.pf||[];S.gone=S.gone||[];S.goal=S.goal||1000;S.key=S.key||"";if(S.auto===undefined)S.auto=1;S.cards.forEach(function(c){c.hist=c.hist||[];c.log=c.log||[]})}
 /* ---------- real price feed (pokemontcg.io: TCGplayer + Cardmarket) ---------- */
-async function apiu(u){const h=S.key?{"X-Api-Key":S.key}:{};let e;
-for(let a=0;a<3;a++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),25000);
-try{const r=await fetch(u,{headers:h,signal:c.signal});clearTimeout(tm);if(r.ok)return(await r.json()).data;e=Error("The price service returned HTTP "+r.status+(r.status>=500?" (it is having problems on its end)":""));e.stop=r.status<500&&r.status!=429}
+async function apiu(u){let e;
+for(let a=0;a<3;a++){const c=new AbortController(),tm=setTimeout(()=>c.abort(),a==2?12000:25000),bk=a==2,h=S.key&&!bk?{"X-Api-Key":S.key}:{};
+try{const r=await fetch(bk?u.replace("https://api.pokemontcg.io/v2/","https://api.carddex.dev/compat/pokemontcg/v2/"):u,{headers:h,signal:c.signal});clearTimeout(tm);if(r.ok)return(await r.json()).data;e=Error("The price service returned HTTP "+r.status+(r.status>=500?" (it is having problems on its end)":""));e.stop=r.status<500&&r.status!=429}
 catch(x){clearTimeout(tm);e=Error(x.name=="AbortError"?"The price service took too long to answer":"Couldn’t reach the price service (blocked or offline)")}
 if(e.stop||a==2)throw e;await new Promise(s=>setTimeout(s,1500*(a+1)))}}
 const api=(q,n)=>apiu(API+"?pageSize="+(n||24)+"&q="+encodeURIComponent(q));
