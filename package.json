@@ -1,0 +1,5 @@
+{
+  "name": "flip-tracker",
+  "private": true,
+  "dependencies": { "@netlify/blobs": "latest" }
+}
